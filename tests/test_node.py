@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
 from core import Block, Blockchain, mine
 from node.network import Network, send
 from node.node import Node
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def free_node_ports(count: int) -> list[int]:
@@ -99,6 +105,58 @@ def test_two_nodes_reach_identical_chain(tmp_path):
     assert all(not thread.is_alive() for thread in threads)
     assert nodes[0].chain.to_list() == nodes[1].chain.to_list()
     assert len(nodes[0].chain.chain) >= 4
+
+
+def test_four_subprocess_nodes_reach_identical_chain_three_times(tmp_path):
+    child_script = (
+        "import json, sys; "
+        "from node.node import Node; "
+        "node_id, port, peers = int(sys.argv[1]), int(sys.argv[2]), "
+        "[int(value) for value in sys.argv[3].split(',') if value]; "
+        "node = Node(node_id, port, peers, 3, 10, sys.argv[4]); "
+        "node.run(); "
+        "print(json.dumps(node.chain.to_list(), separators=(',', ':')))"
+    )
+
+    for repetition in range(3):
+        ports = free_node_ports(4)
+        processes: list[subprocess.Popen] = []
+        try:
+            for port in ports:
+                node_id = port - 5000
+                peers = [peer for peer in ports if peer != port]
+                processes.append(
+                    subprocess.Popen(
+                        [
+                            sys.executable,
+                            "-c",
+                            child_script,
+                            str(node_id),
+                            str(port),
+                            ",".join(str(peer) for peer in peers),
+                            str(tmp_path / f"run{repetition}_node{node_id}.jsonl"),
+                        ],
+                        cwd=REPO_ROOT,
+                        env=os.environ.copy(),
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    )
+                )
+
+            output_chains: list[list[dict]] = []
+            for process in processes:
+                stdout, stderr = process.communicate(timeout=60.0)
+                assert process.returncode == 0, stderr
+                output_chains.append(json.loads(stdout.strip().splitlines()[-1]))
+
+            assert all(chain == output_chains[0] for chain in output_chains[1:])
+            assert len(output_chains[0]) == 11
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=5.0)
 
 
 def test_node_syncs_chain_from_peer(tmp_path):
