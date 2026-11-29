@@ -11,6 +11,7 @@ from typing import Any
 
 MessageHandler = Callable[[dict[str, Any]], None]
 MAX_MESSAGE_BYTES = 16 * 1024 * 1024
+CONNECTION_READ_TIMEOUT_SECONDS = 1.5
 
 
 def send(port: int, message_dict: dict[str, Any], timeout: float = 1.5) -> bool:
@@ -51,11 +52,9 @@ class Network:
         self,
         port: int,
         handler: MessageHandler,
-        host: str = "127.0.0.1",
     ) -> None:
         self.port = port
         self.handler = handler
-        self.host = host
         self._socket: socket.socket | None = None
         self._accept_thread: threading.Thread | None = None
         self._stopping = threading.Event()
@@ -66,18 +65,24 @@ class Network:
             return
 
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server.bind((self.host, self.port))
-        server.listen()
-        server.settimeout(0.2)
-        self._socket = server
-        self._stopping.clear()
-        self._accept_thread = threading.Thread(
-            target=self._accept_connections,
-            name=f"node-network-{self.port}",
-            daemon=True,
-        )
-        self._accept_thread.start()
+        try:
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            server.bind(("127.0.0.1", self.port))
+            server.listen()
+            server.settimeout(0.2)
+            self._socket = server
+            self._stopping.clear()
+            self._accept_thread = threading.Thread(
+                target=self._accept_connections,
+                name=f"node-network-{self.port}",
+                daemon=True,
+            )
+            self._accept_thread.start()
+        except BaseException:
+            self._socket = None
+            self._accept_thread = None
+            server.close()
+            raise
 
     def stop(self) -> None:
         """Hentikan listener dan tunggu thread accept selesai."""
@@ -117,6 +122,7 @@ class Network:
 
     def _handle_connection(self, conn: socket.socket) -> None:
         with conn:
+            conn.settimeout(CONNECTION_READ_TIMEOUT_SECONDS)
             chunks = bytearray()
             while len(chunks) <= MAX_MESSAGE_BYTES:
                 try:

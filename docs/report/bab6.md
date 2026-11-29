@@ -48,6 +48,10 @@ tidak digabungkan ke angka Kibar di atas.
   mewakili latensi jaringan antar-komputer atau performa jaringan internet.
 - `cpu_avg_pct` mengukur pemakaian prosesor sistem, bukan energi listrik
   secara langsung.
+- Mode daya dan status charger saat pengambilan data tidak tercatat. Pada
+  pemeriksaan ulang, Windows menunjukkan mode “Balanced”; hasil ini tidak
+  boleh dianggap sebagai benchmark yang terkonfirmasi berjalan pada
+  “Best performance”.
 - Nilai `fork_detected` menghitung event per penerimaan peer. Angka ini tidak
   dapat diperlakukan sebagai hitungan fork atau blok orphan unik.
 - Grace period memperpanjang waktu proses setelah target blok tercapai untuk
