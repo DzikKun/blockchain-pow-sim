@@ -16,6 +16,7 @@ PORT_BASE = 5000
 SYNC_STARTUP_SECONDS = 1.0
 SYNC_RETRY_SECONDS = 0.2
 MINER_STAGGER_SECONDS = 0.1
+SETTLE_AFTER_TARGET_SECONDS = 1.0
 
 
 class Node:
@@ -63,6 +64,7 @@ class Node:
             self._synchronize_at_startup()
             time.sleep(self.id * MINER_STAGGER_SECONDS)
             self._mine_until_target()
+            self._settle_after_target()
         finally:
             self.stop()
 
@@ -79,6 +81,18 @@ class Node:
     def _request_chains(self) -> None:
         message = {"type": "GET_CHAIN", "sender": self.id}
         self._network.broadcast(self.peers, message)
+
+    def _settle_after_target(self) -> None:
+        """Tunggu sebentar agar rantai saingan di ketinggian sama dipertukarkan."""
+        deadline = time.monotonic() + SETTLE_AFTER_TARGET_SECONDS
+        next_request = 0.0
+        while time.monotonic() < deadline:
+            now = time.monotonic()
+            if now >= next_request:
+                self._request_chains()
+                next_request = now + SYNC_RETRY_SECONDS
+            time.sleep(0.02)
+        self._stop_mining.set()
 
     def _mine_until_target(self) -> None:
         while not self._target_reached():
