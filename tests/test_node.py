@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from core import Block, Blockchain, mine
+from core import Block, mine
 from node.network import Network, send
 from node.node import Node
 
@@ -75,6 +75,21 @@ def test_network_sends_and_receives_json_messages():
 
 def test_network_handles_unavailable_peer_without_raising():
     assert send(free_port(), {"type": "GET_CHAIN", "sender": 0}) is False
+
+
+def test_network_closes_connection_without_a_complete_line():
+    port = free_port()
+    received: list[dict] = []
+    network = Network(port, received.append)
+    network.start()
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1.0) as conn:
+            conn.settimeout(3.0)
+            conn.sendall(b'{"type":"TX"')
+            assert conn.recv(1) == b""
+        assert received == []
+    finally:
+        network.stop()
 
 
 def test_two_nodes_reach_identical_chain(tmp_path):

@@ -35,7 +35,8 @@ antarmuka `core/`; node tidak mengimplementasikan ulang validasi blok.
 Satu pesan dikirim sebagai satu objek JSON yang diakhiri newline (`\n`).
 Koneksi hanya menggunakan loopback. Server menggunakan `SO_REUSEADDR`, dan
 setiap koneksi ditangani pada thread terpisah karena pekerjaan handler
-didominasi I/O.
+didominasi I/O. Baca koneksi memiliki timeout 1,5 detik agar klien yang tidak
+mengirim satu baris lengkap tidak menahan thread handler selamanya.
 
 | Tipe | Isi utama | Fungsi |
 |---|---|---|

@@ -14,7 +14,7 @@ Eksperimen Kibar menggunakan laptop dengan spesifikasi berikut.
 | RAM | 8 GB |
 | Sistem operasi | Windows 10 Pro 22H2 |
 | GPU | Tidak menggunakan GPU |
-| Python | Python 3.10 atau lebih baru |
+| Python | Python 3.14.8 |
 
 Laptop Kibar menjadi patokan perangkat dengan sumber daya lebih terbatas.
 Semua node berjalan lokal pada `127.0.0.1`; tidak ada layanan cloud atau
@@ -34,8 +34,12 @@ difficulty 5 dijalankan pada laptop Dzikra, bukan pada laptop Kibar.
 
 ## 4.3 Prosedur
 
-Sebelum eksperimen, laptop disambungkan ke charger, mode daya diatur ke
-“Best performance”, dan aplikasi berat ditutup. Runner memulai proses node
+Prosedur eksperimen mensyaratkan laptop disambungkan ke charger, mode daya
+diatur ke “Best performance”, dan aplikasi berat ditutup. Namun kondisi
+charger dan mode daya pada saat grid ini berjalan tidak tercatat. Saat
+pemeriksaan ulang setelah eksperimen, Windows melaporkan mode “Balanced”;
+karena itu tidak dapat dipastikan bahwa “Best performance” aktif selama
+pengukuran. Runner memulai proses node
 secara terpisah untuk setiap run, mengumpulkan log JSONL per node, menunggu
 proses selesai, lalu menambahkan hasil run ke CSV. Jeda lima detik diberikan
 antar-run dan batas waktu setiap run adalah 180 detik.
