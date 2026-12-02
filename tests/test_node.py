@@ -16,6 +16,7 @@ import pytest
 from core import Block, mine
 from node.network import Network, send
 from node.node import Node
+from node.run import parse_args
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -23,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 def free_node_ports(count: int) -> list[int]:
     sockets: list[socket.socket] = []
     try:
-        for port in range(5000, 5016):
+        for port in range(5000, 5000 + 8):
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:
                 sock.bind(("127.0.0.1", port))
@@ -90,6 +91,29 @@ def test_network_closes_connection_without_a_complete_line():
         assert received == []
     finally:
         network.stop()
+
+
+def test_node_requires_ports_from_the_node_id_mapping(tmp_path):
+    with pytest.raises(ValueError, match="id node"):
+        Node(8, 5008, [], difficulty=1, blocks_target=1,
+             log_path=tmp_path / "invalid-id.jsonl")
+    with pytest.raises(ValueError, match="port node"):
+        Node(0, 5001, [], difficulty=1, blocks_target=1,
+             log_path=tmp_path / "invalid-port.jsonl")
+    with pytest.raises(ValueError, match="port peer"):
+        Node(0, 5000, [6000], difficulty=1, blocks_target=1,
+             log_path=tmp_path / "invalid-peer.jsonl")
+
+
+def test_cli_rejects_ports_outside_the_node_mapping():
+    required = ["--id", "0", "--port", "5000", "--difficulty", "1",
+                "--blocks", "1", "--log", "events.jsonl"]
+    mismatched_port = list(required)
+    mismatched_port[3] = "5001"
+    with pytest.raises(SystemExit):
+        parse_args(mismatched_port)
+    with pytest.raises(SystemExit):
+        parse_args(required + ["--peers", "6000"])
 
 
 def test_two_nodes_reach_identical_chain(tmp_path):
@@ -199,8 +223,7 @@ def test_node_syncs_chain_from_peer(tmp_path):
 
 
 def test_node_rejects_tampered_block(tmp_path):
-    port = free_port()
-    node = Node(port - 5000, port, [], difficulty=1, blocks_target=1,
+    node = Node(0, 5000, [], difficulty=1, blocks_target=1,
                 log_path=tmp_path / "node.jsonl")
     block = Block(
         index=1,

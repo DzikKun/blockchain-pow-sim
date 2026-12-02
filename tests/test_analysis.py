@@ -126,6 +126,40 @@ def test_load_runs_skips_file_with_missing_columns(tmp_path, capsys):
     assert "rusak.csv" in capsys.readouterr().out
 
 
+def test_load_runs_skips_malformed_and_empty_csv_files(tmp_path, capsys):
+    write_rows(tmp_path, [make_row()], name="good.csv")
+    (tmp_path / "malformed.csv").write_text(
+        'machine,run_id\n"kibar,1\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "empty.csv").write_text("", encoding="utf-8")
+
+    data = analyze.load_runs(tmp_path)
+
+    output = capsys.readouterr().out
+    assert len(data) == 1
+    assert "malformed.csv" in output
+    assert "empty.csv" in output
+
+
+def test_load_runs_skips_rows_with_invalid_numeric_values(tmp_path, capsys):
+    write_rows(
+        tmp_path,
+        [
+            make_row(run_id=1),
+            make_row(run_id=2, total_time_s="bukan-angka"),
+            make_row(run_id=3, nodes=2.5),
+            make_row(run_id=4, machine="unknown"),
+        ],
+    )
+
+    data = analyze.load_runs(tmp_path)
+
+    output = capsys.readouterr().out
+    assert data["run_id"].tolist() == [1]
+    assert "3 baris" in output
+
+
 def test_load_runs_rejects_empty_directory(tmp_path):
     with pytest.raises(SystemExit):
         analyze.load_runs(tmp_path)
@@ -189,6 +223,18 @@ def test_main_generates_six_figures(tmp_path):
     assert code == 0
     assert summary_path.exists()
     assert {path.name for path in figures_dir.glob("*.png")} == FIGURE_NAMES
+
+
+def test_machine_comparison_requires_both_real_machine_datasets():
+    kibar_rows = make_dummy.build_rows(["kibar"], runs=1, blocks_target=10, seed=13)
+    kibar_summary = analyze.summarize(pd.DataFrame(kibar_rows))
+
+    assert analyze._shared_machine_throughput(kibar_summary).empty
+
+    both_summary = _sample_summary()
+    comparison = analyze._shared_machine_throughput(both_summary)
+    assert not comparison.empty
+    assert set(comparison.columns) == {"kibar", "dzikra"}
 
 
 # ---------------------------------------------------------------- tabel

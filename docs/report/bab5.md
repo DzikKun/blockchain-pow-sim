@@ -76,8 +76,11 @@ Metrik yang dianalisis:
 - `throughput_bps` — blok terkonfirmasi per detik waktu dinding;
 - `avg_block_time_s` — total waktu dibagi blok terkonfirmasi;
 - `avg_sync_latency_ms` — rata-rata selisih waktu terima dan `sent_at`;
-- `forks_detected` — jumlah **kejadian** blok saingan diterima lalu ditolak;
-- `orphan_blocks` — blok yang ditambang tetapi tidak masuk rantai final;
+- `forks_detected` — jumlah kejadian saat blok masuk ditolak pada tinggi yang
+  sama atau lebih tinggi dari tip lokal; satu blok dapat menghasilkan event di
+  beberapa peer, sehingga bukan hitungan blok fork unik;
+- `orphan_blocks` — estimasi `block_mined` dikurangi tinggi maksimum yang
+  terkonfirmasi oleh runner; bukan identifikasi langsung setiap blok orphan;
 - `cpu_avg_pct` — penggunaan CPU sistem rata-rata selama run;
 - `cpu_seconds_proxy` — `cpu_avg_pct/100 × total_time_s`, proksi beban CPU
   ternormalisasi mesin, **bukan** core-detik dan bukan watt.
@@ -168,8 +171,9 @@ satu event. Karena itu jumlah event kira-kira sebanding dengan
 
 - 8 node d3: 7 × 10 = 70, teramati 72;
 - 4 node d3: 3 × 10 = 30, teramati 33,7;
-- 2 node d3: 1 × 7,3 = 7,3, teramati 11,3 (sisanya blok kanonik yang tiba
-  terlambat).
+- 2 node d3: 1 × 7,3 = 7,3, teramati 11,3. Perbedaan ini menegaskan bahwa
+  event fork bukan hitungan orphan unik dan dapat mencakup blok tertunda atau
+  blok saingan lain yang ditolak saat tip lokal belum sama.
 
 Hubungan ini penting agar angka fork 8 node tidak disalahartikan sebagai
 ketidakstabilan tujuh kali lipat. Jumlah blok orphan-nya sendiri hanya 10 dari
@@ -322,10 +326,10 @@ CPU.
 
 Laju hash turun sekitar **57%** dari kondisi awal ke kondisi stabil, dan
 bertahan di sekitar **52.000 hash/detik** setelah dua jendela. Pola ini
-konsisten dengan penurunan frekuensi CPU akibat beban penuh berkelanjutan
-(*throttling* termal/daya) pada prosesor kelas rendah daya. Implikasinya
-penting: benchmark dengan durasi puluhan detik tidak boleh memakai angka hash
-rate jendela pendek; yang relevan adalah laju stabil.
+konsisten dengan penurunan performa saat beban penuh berkelanjutan, tetapi
+suhu dan frekuensi CPU tidak dicatat sehingga penyebab termal/daya tidak dapat
+dipastikan. Benchmark berdurasi panjang sebaiknya tidak mengandalkan angka hash
+rate jendela pendek; laju stabil lebih relevan.
 
 ### 5.9.2 Waktu Mining per Difficulty
 
@@ -354,7 +358,7 @@ Temuan:
    jumlah percobaan mengikuti distribusi geometrik; satu blok bisa selesai jauh
    lebih cepat atau lebih lambat. Pengukuran satu blok tidak dapat diandalkan;
    harus dirata-ratakan.
-4. **Waktu verifikasi hanya sekitar 20 mikrodetik**, sekitar lima orde
+4. **Waktu verifikasi hanya sekitar 20 mikrodetik**, hampir enam orde
    magnitudo lebih murah daripada mining d5. Ini mendukung asumsi bahwa
    validasi blok di jaringan bukan bottleneck; mining yang mendominasi.
 

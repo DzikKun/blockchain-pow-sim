@@ -72,7 +72,7 @@ Ketika beberapa node mining secara bersamaan, dua node dapat menemukan blok berb
 
 Blok yang pernah ditambang tetapi tidak masuk ke rantai final disebut **blok orphan**. Fork dan orphan adalah biaya alami dari desentralisasi: semakin banyak penambang yang bersaing dan semakin pendek interval blok, semakin besar peluang dua blok lahir hampir bersamaan. Sebaliknya, difficulty tinggi memperpanjang interval blok sehingga peluang tabrakan mengecil.
 
-Pada simulasi ini, fork dideteksi ketika node menerima `NEW_BLOCK` yang tidak menyambung ke rantai lokal (index melompat atau `prev_hash` berbeda). Node lalu mengirim `GET_CHAIN` ke pengirim dan mencoba mengganti rantainya dengan rantai yang lebih panjang, atau rantai sama panjang dengan hash blok terakhir lebih kecil. Peristiwa ini dicatat sebagai `fork_detected` dan `chain_replaced` pada log JSONL.
+Pada simulasi ini, node mencatat `fork_detected` jika blok `NEW_BLOCK` dengan index pada atau di atas tip lokal tidak dapat ditambahkan. Ini adalah kejadian penolakan di sisi penerima, bukan deduplikasi identitas blok atau bukti bahwa blok tersebut valid sebagai cabang saingan. Node meminta `CHAIN` dari pengirim dan mencoba mengganti rantainya dengan rantai yang lebih panjang, atau rantai sama panjang dengan hash blok terakhir lebih kecil. Peristiwa penggantian dicatat sebagai `chain_replaced` pada log JSONL.
 
 Perlu dicatat bahwa aturan *longest chain* saja memiliki kelemahan: dua rantai dengan panjang sama dapat bertahan di node berbeda. Pada simulasi ini hal itu diselesaikan dengan **tie-break deterministik**: jika panjangnya sama, rantai dengan hash blok terakhir lebih kecil secara leksikografis yang dipilih. Aturan ini dipakai karena deterministik dan mudah diverifikasi, bukan karena meniru Bitcoin yang memakai akumulasi kerja. Selain tie-break, node diberi grace period singkat setelah target tercapai agar rantai saingan di ketinggian yang sama sempat dipertukarkan sebelum proses berhenti.
 
@@ -142,7 +142,7 @@ Proksi ini bukan pengukuran energi absolut, tetapi cukup untuk membandingkan pol
 | `avg_sync_latency_ms` | rata-rata `(t_received - sent_at) x 1000` | milidetik |
 | `forks_detected` | jumlah event `fork_detected` | kejadian/run |
 | `orphan_blocks` | blok yang ditambang tetapi tidak masuk rantai final | blok/run |
-| `cpu_avg_pct` | rata-rata penggunaan CPU sistem, sampling 0,5 detik | persen |
+| `cpu_avg_pct` | rata-rata penggunaan CPU sistem, sampling 0,2 detik | persen |
 | `cpu_seconds_proxy` | `cpu_avg_pct/100 x total_time_s` (turunan) | CPU-detik |
 
 ## 2.12 Pustaka dan Alat

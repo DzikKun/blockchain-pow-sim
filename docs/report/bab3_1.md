@@ -14,7 +14,7 @@ core/
 └── chain.py   # genesis, penambahan blok, validasi rantai, longest chain + tie-break
 ```
 
-Lapisan jaringan (`node/`) hanya berinteraksi melalui antarmuka publik yang ditetapkan pada kontrak proyek. Pemisahan ini memungkinkan core diuji tanpa membuka socket, dan memungkinkan node memakai mock selama core belum tersedia.
+Lapisan jaringan (`node/`) hanya berinteraksi melalui antarmuka publik yang ditetapkan pada kontrak proyek. Pemisahan ini memungkinkan core diuji tanpa membuka socket; runner benchmark juga dapat diuji dengan `tests/fake_node.py` tanpa memulai jaringan node nyata.
 
 ## 3.1.2 Struktur Blok dan Hashing
 

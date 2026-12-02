@@ -7,9 +7,14 @@
 > 2. Tanyakan atau deteksi siapa penggunanya. Jika pengguna bilang "saya Dzikra" → kerjakan **hanya Bagian 9**. Jika "saya Kibar" → kerjakan **hanya Bagian 10**.
 > 3. Jangan mengerjakan tugas atau mengedit folder milik anggota lain.
 >
-> **Pembaruan 26 November 2026 — pengalihan tugas:** karena `node/` belum selesai dan data benchmark dibutuhkan lebih dulu, **`bench/` dan `README.md` dialihkan dari Kibar ke Dzikra**. Kibar fokus menyelesaikan `node/` dan `tests/test_node.py`. Rincian baru ada di Bagian 4, 5, 9, dan 10.
+> **Catatan historis 26 November 2026 — pengalihan tugas:** ketika `node/` belum selesai dan data benchmark dibutuhkan lebih dulu, **`bench/` dan `README.md` dialihkan dari Kibar ke Dzikra**. Kibar fokus menyelesaikan `node/` dan `tests/test_node.py`. Rincian baru ada di Bagian 4, 5, 9, dan 10.
 >
-> **Pembaruan 2 Desember 2026 — finalisasi:** Kibar tidak melanjutkan sisa pekerjaan, sehingga **Dzikra memfinalisasi seluruh dokumen laporan** (`bab3_2.md`, `bab4.md`, `bab6.md`) berdasarkan 69 run asli. Kode `node/` tetap karya Kibar dan tidak diubah.
+> **Status integrasi 2 Desember 2026:** `core/`, `node/`, `bench/`, dan
+> `analysis/` sudah tersedia di `main`. Tes lokal terakhir: 81 lulus pada
+> Python 3.14.8. Dzikra memfinalisasi dokumen laporan (`bab3_2.md`, `bab4.md`,
+> `bab6.md`) berdasarkan data benchmark asli. Kode `node/` tetap karya Kibar.
+> Seluruh 69 run pada CSV di `results/raw/` berstatus `ok` dan mencapai target.
+> Checklist Bagian 9–10 di bawah merupakan rencana kerja historis.
 
 ---
 

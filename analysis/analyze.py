@@ -13,6 +13,7 @@ Keluaran:
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import matplotlib
@@ -52,6 +53,16 @@ NUMERIC_COLUMNS = [
     "cpu_avg_pct",
 ]
 
+INTEGER_COLUMNS = [
+    "run_id",
+    "nodes",
+    "difficulty",
+    "blocks_target",
+    "blocks_confirmed",
+    "forks_detected",
+    "orphan_blocks",
+]
+
 METRICS = [
     "blocks_confirmed",
     "total_time_s",
@@ -85,7 +96,16 @@ def load_runs(raw_dir: Path) -> pd.DataFrame:
 
     frames: list[pd.DataFrame] = []
     for path in files:
-        frame = pd.read_csv(path)
+        try:
+            frame = pd.read_csv(path)
+        except (
+            OSError,
+            UnicodeDecodeError,
+            pd.errors.EmptyDataError,
+            pd.errors.ParserError,
+        ) as exc:
+            print(f"[lewati] {path.name}: CSV tidak dapat dibaca ({exc})")
+            continue
         missing = [col for col in REQUIRED_COLUMNS if col not in frame.columns]
         if missing:
             print(f"[lewati] {path.name}: kolom hilang {', '.join(missing)}")
@@ -101,16 +121,35 @@ def load_runs(raw_dir: Path) -> pd.DataFrame:
         data[column] = pd.to_numeric(data[column], errors="coerce")
 
     data["machine"] = data["machine"].astype(str).str.strip().str.lower()
-    data = data.dropna(
-        subset=[
-            "machine",
-            "nodes",
-            "difficulty",
-            "run_id",
-            "blocks_target",
-            "blocks_confirmed",
-        ]
+    finite_values = data[NUMERIC_COLUMNS].apply(
+        lambda column: column.map(lambda value: math.isfinite(float(value)))
     )
+    valid_rows = finite_values.all(axis=1)
+    valid_rows &= data["machine"].isin(MACHINE_ORDER)
+    for column in INTEGER_COLUMNS:
+        valid_rows &= data[column] % 1 == 0
+    valid_rows &= data["run_id"] >= 1
+    valid_rows &= data["nodes"].between(1, 8)
+    valid_rows &= data["difficulty"].between(0, 5)
+    valid_rows &= data["blocks_target"] >= 1
+    valid_rows &= data["blocks_confirmed"] >= 0
+    valid_rows &= data["total_time_s"] > 0
+    valid_rows &= data["throughput_bps"] >= 0
+    valid_rows &= data["avg_block_time_s"] >= 0
+    valid_rows &= data["avg_sync_latency_ms"] >= 0
+    valid_rows &= data["forks_detected"] >= 0
+    valid_rows &= data["orphan_blocks"] >= 0
+    valid_rows &= data["cpu_avg_pct"].between(0, 100)
+
+    invalid_rows = data.loc[~valid_rows]
+    for filename, rows in invalid_rows.groupby("source_file"):
+        print(
+            f"[lewati] {filename}: {len(rows)} baris memiliki mesin atau "
+            "nilai numerik tidak valid"
+        )
+    data = data.loc[valid_rows].copy()
+    if data.empty:
+        raise SystemExit(f"Tidak ada baris run valid di {raw_dir}.")
 
     for column in (
         "run_id",
@@ -362,15 +401,13 @@ def figure_machine_comparison(summary: pd.DataFrame, figures_dir: Path) -> Path:
     machines = _machine_order(summary)
     fig, ax = plt.subplots(figsize=(9.5, 4.8))
 
-    pivot = summary.pivot_table(
-        index=["nodes", "difficulty"], columns="machine", values="throughput_bps_mean"
-    ).dropna()
+    pivot = _shared_machine_throughput(summary)
 
     if pivot.empty:
         ax.text(
             0.5,
             0.5,
-            "Belum ada kombinasi grid yang sama\nuntuk kedua mesin",
+            "Data grid Kibar dan Dzikra\nbelum tersedia bersama",
             ha="center",
             va="center",
             transform=ax.transAxes,
@@ -395,6 +432,16 @@ def figure_machine_comparison(summary: pd.DataFrame, figures_dir: Path) -> Path:
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def _shared_machine_throughput(summary: pd.DataFrame) -> pd.DataFrame:
+    """Ambil kombinasi grid dengan data throughput untuk kedua mesin."""
+    pivot = summary.pivot_table(
+        index=["nodes", "difficulty"], columns="machine", values="throughput_bps_mean"
+    )
+    if not {"kibar", "dzikra"}.issubset(pivot.columns):
+        return pivot.iloc[0:0]
+    return pivot.dropna(subset=["kibar", "dzikra"])
 
 
 def figure_cpu(summary: pd.DataFrame, figures_dir: Path) -> Path:

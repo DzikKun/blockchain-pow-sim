@@ -13,6 +13,7 @@ from core import Block, Blockchain, mine
 from .network import Network
 
 PORT_BASE = 5000
+MAX_NODES = 8
 SYNC_STARTUP_SECONDS = 1.0
 SYNC_RETRY_SECONDS = 0.2
 MINER_STAGGER_SECONDS = 0.1
@@ -31,6 +32,15 @@ class Node:
         blocks_target: int,
         log_path: str | Path,
     ) -> None:
+        if not 0 <= id < MAX_NODES:
+            raise ValueError(f"id node harus berada pada rentang 0..{MAX_NODES - 1}")
+        if port != PORT_BASE + id:
+            raise ValueError(f"port node harus {PORT_BASE + id} untuk id {id}")
+        if any(not PORT_BASE <= peer < PORT_BASE + MAX_NODES for peer in peers):
+            raise ValueError(
+                f"port peer harus berada pada rentang {PORT_BASE}.."
+                f"{PORT_BASE + MAX_NODES - 1}"
+            )
         if not 0 <= difficulty <= 5:
             raise ValueError("difficulty harus berada pada rentang 0..5")
         if blocks_target < 1:

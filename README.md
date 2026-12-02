@@ -60,7 +60,9 @@ blockchain-pow-sim/
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test berjalan di localhost dan tidak membutuhkan koneksi internet. Test jaringan men-spawn proses node sungguhan (`node/run.py`) di port 5000–5007; runner benchmark juga diuji memakai `tests/fake_node.py`.
+Test `core/` dan analisis tidak membutuhkan jaringan. Test node menggunakan
+localhost dan menjalankan proses node nyata untuk menguji konvergensi; test
+runner juga memakai `tests/fake_node.py` agar tidak menjalankan benchmark asli.
 
 ## Demo 4 Node (Difficulty 3, 10 Blok)
 
@@ -87,7 +89,10 @@ Yang perlu ditunjukkan saat demo:
 3. Jika ada fork, tunjukkan event `fork_detected` diikuti `chain_replaced` (aturan *longest chain* + tie-break PC-001).
 4. Setelah target tercapai, setiap node menunggu **grace period 1 detik** untuk bertukar rantai saingan sebelum keluar. Tanpa fase ini, blok terakhir bisa berbeda antar-node.
 
-> Catatan: tie-break dan grace period dijelaskan di `docs/CONTRACT_CHANGES.md` (PC-001).
+Setiap node menunggu satu detik setelah target blok tercapai sambil bertukar
+rantai. Jika ada rantai dengan panjang sama, aturan PC-001 memilih hash blok
+terakhir yang lebih kecil. Periksa `chain_replaced` dan bandingkan hash akhir
+di log untuk memastikan node mencapai rantai yang sama.
 
 ## Menjalankan Benchmark
 
@@ -162,7 +167,7 @@ python -m analysis.microbench_core
 
 # 5. Data dummy hanya untuk mengembangkan pipeline (bukan untuk laporan)
 python -m analysis.make_dummy
-python -m analysis.analyze --raw-dir results/dummy
+python -m analysis.analyze --raw-dir results/dummy --summary results/dummy_analysis/summary.csv --figures-dir results/dummy_analysis/figures
 ```
 
 Grafik yang dihasilkan:
@@ -174,7 +179,7 @@ Grafik yang dihasilkan:
 5. Perbandingan Kibar vs Dzikra
 6. Penggunaan CPU vs difficulty
 
-> `analysis/analyze.py` membaca semua `*.csv` di folder `--raw-dir`. File yang kolomnya tidak lengkap dilewati dengan peringatan.
+> `analysis/analyze.py` membaca semua `*.csv` di folder `--raw-dir`. File dengan kolom tidak lengkap atau CSV rusak, serta baris dengan nilai tidak valid, dilewati dengan peringatan.
 
 ## Format CSV (Kontrak)
 
@@ -193,36 +198,31 @@ Definisi metrik:
 - `throughput_bps = blocks_confirmed / total_time_s`
 - `avg_block_time_s = total_time_s / blocks_confirmed`
 - `avg_sync_latency_ms = rata-rata (t_diterima - sent_at) × 1000`
-- `orphan_blocks = jumlah block_mined − blocks_confirmed`
-- `forks_detected = jumlah event fork_detected`
+- `orphan_blocks` adalah estimasi `block_mined − blocks_confirmed`, bukan identifikasi blok orphan unik
+- `forks_detected` adalah jumlah event penolakan blok pada tinggi rantai yang sama atau lebih tinggi; satu blok dapat memicu beberapa event pada peer berbeda
 - `cpu_avg_pct = rata-rata sampling psutil selama run`
 
 ## Status Data
 
 | Data | Sumber | Status |
 |---|---|---|
-| Grid umum (Kibar + Dzikra) | `results/raw/kibar_*.csv`, `dzikra_*.csv` | ✅ **Asli**, 24 + 24 run |
-| Grid tambahan 8 node & d5 | `results/raw/dzikra_*.csv` | ✅ **Asli**, 12 + 9 run |
-| Hash rate & throttling | `results/microbench/*.csv` | ✅ **Asli**, laptop Dzikra |
-| Ringkasan & tabel | `results/summary.csv`, `results/tables.md` | ✅ Dibuat dari CSV asli |
-| Grafik | `results/figures/` | ✅ Dibuat dari CSV asli |
+| Grid umum Kibar | `results/raw/kibar_20261129_221604.csv` | **Asli**, 24 run berhasil |
+| Grid umum Dzikra | `results/raw/dzikra_20261202_160657.csv` | **Asli**, 24 run berhasil |
+| Grid tambahan Dzikra | `results/raw/dzikra_20261202_161025.csv`, `dzikra_20261202_161218.csv` | **Asli**, 12 + 9 run berhasil |
+| Hash rate & throttling Dzikra | `results/microbench/*.csv` | **Asli**, laptop Dzikra |
+| Ringkasan, tabel, dan grafik | `results/summary.csv`, `results/tables.md`, `results/figures/` | Dibuat dari CSV asli |
 
-Seluruh **69 run** berstatus `ok` dan mencapai 10 blok. Tidak ada run timeout.
-Temuan utama: throughput end-to-end pada difficulty 1–3 sekitar 2,2–4,0
-blok/detik karena biaya tetap (sinkronisasi awal + grace period), skalabilitas
-node baru terasa pada difficulty 5, dan `fork_detected` kira-kira
-`(jumlah node − 1) × orphan` sehingga harus dibaca sebagai kejadian, bukan
-jumlah blok unik. Rincian ada di `docs/report/bab5.md`.
-
-Hasil microbenchmark: hash rate turun dari sekitar **121.000** menjadi
-**52.000 hash/detik** setelah beban penuh berkelanjutan. Karena itu, timeout
-kecil berisiko mencatat run d5 sebagai gagal padahal hanya lambat.
+Seluruh **69 run** berstatus `ok` dan mencapai 10 blok. Temuan utama dan
+perbandingan lintas laptop dijelaskan di `docs/report/bab5.md`. Hasil
+microbenchmark Dzikra menunjukkan hash rate turun dari sekitar **121.000**
+menjadi **52.000 hash/detik** setelah beban penuh berkelanjutan; karena itu,
+timeout yang terlalu kecil berisiko menandai run difficulty 5 sebagai gagal.
 
 ## Troubleshooting
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
-| `Modul node 'node.run' tidak ditemukan` | Perintah dijalankan di luar root repo atau venv belum aktif | Jalankan dari root repo dengan venv aktif |
+| `Modul node 'node.run' tidak ditemukan` | Perintah dijalankan di luar root repo, venv belum aktif, atau modul salah | Jalankan dari root repo dengan venv aktif; gunakan `--node-module tests.fake_node` hanya untuk uji runner |
 | `Address already in use` | Port 5000–5007 masih dipakai run sebelumnya | Tunggu jeda `--pause`, atau hentikan proses Python yang tersisa |
 | Banyak `status=timeout` di d5 | Timeout terlalu pendek / CPU throttled | Naikkan `--timeout` ke 240, beri jeda 5–10 detik |
 | Grafik kosong | Folder `results/raw` kosong | Jalankan benchmark atau `analysis.make_dummy` lebih dulu |

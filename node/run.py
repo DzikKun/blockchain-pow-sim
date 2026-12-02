@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .node import Node
+from .node import MAX_NODES, PORT_BASE, Node
 
 
 def _ports(value: str) -> list[int]:
@@ -28,14 +28,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--blocks", type=int, required=True)
     parser.add_argument("--log", required=True)
     args = parser.parse_args(argv)
-    if args.id < 0:
-        parser.error("--id tidak boleh negatif")
-    if not 1 <= args.port <= 65535:
-        parser.error("--port harus berada pada rentang 1..65535")
+    if not 0 <= args.id < MAX_NODES:
+        parser.error(f"--id harus berada pada rentang 0..{MAX_NODES - 1}")
+    if args.port != PORT_BASE + args.id:
+        parser.error(f"--port untuk --id {args.id} harus {PORT_BASE + args.id}")
     if not 0 <= args.difficulty <= 5:
         parser.error("--difficulty harus berada pada rentang 0..5")
     if args.blocks < 1:
         parser.error("--blocks minimal 1")
+    if any(not PORT_BASE <= peer < PORT_BASE + MAX_NODES for peer in args.peers):
+        parser.error(
+            f"--peers harus memakai port {PORT_BASE}..{PORT_BASE + MAX_NODES - 1}"
+        )
     if args.port in args.peers:
         parser.error("--port node tidak boleh tercantum di --peers")
     return args
