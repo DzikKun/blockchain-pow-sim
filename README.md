@@ -8,10 +8,10 @@ Proyek ini mengukur **throughput, waktu per blok, latensi sinkronisasi, fork/orp
 
 | Anggota | Fokus | Folder |
 |---|---|---|
-| **Kibar** | Jaringan antar-node dan demo | `node/`, `tests/test_node.py`, `docs/report/bab3_2.md`, `bab4.md`, `bab6.md` |
-| **Dzikra** | Core blockchain, benchmark, analisis | `core/`, `bench/`, `analysis/`, `tests/`, `README.md`, `docs/report/bab1.md`, `bab2.md`, `bab3_1.md`, `bab5.md` |
+| **Kibar** | Jaringan antar-node dan draf awal laporan | `node/`, `tests/test_node.py`, draf `bab3_2.md`, `bab4.md`, `bab6.md` |
+| **Dzikra** | Core blockchain, benchmark, analisis, finalisasi laporan | `core/`, `bench/`, `analysis/`, `tests/`, `README.md`, seluruh `docs/report/` |
 
-> Catatan status: sejak 26 November 2026, `bench/` dan `README.md` dialihkan dari Kibar ke Dzikra agar Kibar fokus menyelesaikan `node/`. Rincian pembagian tugas ada di `AGENT.md` Bagian 4.
+> Catatan status: sejak 26 November 2026, `bench/` dan `README.md` dialihkan dari Kibar ke Dzikra agar Kibar fokus menyelesaikan `node/`. Sejak 2 Desember 2026, Dzikra memfinalisasi `bab3_2.md`, `bab4.md`, dan `bab6.md` karena Kibar tidak melanjutkan. Rincian pembagian tugas ada di `AGENT.md` Bagian 4.
 
 ## Kebutuhan
 
@@ -60,7 +60,7 @@ blockchain-pow-sim/
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test tidak membutuhkan jaringan atau `node/` asli. Runner benchmark diuji memakai `tests/fake_node.py`.
+Test berjalan di localhost dan tidak membutuhkan koneksi internet. Test jaringan men-spawn proses node sungguhan (`node/run.py`) di port 5000–5007; runner benchmark juga diuji memakai `tests/fake_node.py`.
 
 ## Demo 4 Node (Difficulty 3, 10 Blok)
 
@@ -84,9 +84,10 @@ Yang perlu ditunjukkan saat demo:
 
 1. Setiap node menulis event JSONL: `block_mined`, `block_received`, `fork_detected`, `chain_replaced`.
 2. Setelah 10 blok, **semua node memiliki rantai akhir yang identik** (index dan hash blok terakhir sama).
-3. Jika ada fork, tunjukkan event `fork_detected` diikuti `chain_replaced` (aturan *longest chain*).
+3. Jika ada fork, tunjukkan event `fork_detected` diikuti `chain_replaced` (aturan *longest chain* + tie-break PC-001).
+4. Setelah target tercapai, setiap node menunggu **grace period 1 detik** untuk bertukar rantai saingan sebelum keluar. Tanpa fase ini, blok terakhir bisa berbeda antar-node.
 
-> Catatan: perintah di atas memerlukan `node/run.py` dari Kibar. Selama `node/` belum tersedia, bagian benchmark di bawah tetap bisa dijalankan memakai node palsu.
+> Catatan: tie-break dan grace period dijelaskan di `docs/CONTRACT_CHANGES.md` (PC-001).
 
 ## Menjalankan Benchmark
 
@@ -95,7 +96,7 @@ Runner men-spawn N proses node untuk setiap kombinasi, menyimpan log per node di
 ### Grid umum (2 dan 4 node, difficulty 1–4)
 
 ```powershell
-python -m bench.run_experiments --machine dzikra --nodes 2,4 --difficulty 1,2,3,4 --blocks 10 --runs 3
+python -m bench.run_experiments --machine dzikra --nodes 2,4 --difficulty 1,2,3,4 --blocks 10 --runs 3 --pause 5 --timeout 180
 ```
 
 Ganti `--machine dzikra` menjadi `--machine kibar` di laptop Kibar.
@@ -103,7 +104,7 @@ Ganti `--machine dzikra` menjadi `--machine kibar` di laptop Kibar.
 ### Grid tambahan (8 node, difficulty 1–4)
 
 ```powershell
-python -m bench.run_experiments --machine dzikra --nodes 8 --difficulty 1,2,3,4 --blocks 10 --runs 3
+python -m bench.run_experiments --machine dzikra --nodes 8 --difficulty 1,2,3,4 --blocks 10 --runs 3 --pause 5 --timeout 180
 ```
 
 ### Difficulty 5 (timeout dan pendinginan khusus)
@@ -122,7 +123,7 @@ Aturan untuk d5:
 - Pastikan charger tercolok dan power mode "Best performance".
 - Run yang melewati timeout tetap ditulis ke CSV dengan kolom `status=timeout`, sehingga tidak hilang.
 
-### Menguji runner tanpa `node/`
+### Menguji runner dengan node palsu
 
 ```powershell
 python -m bench.run_experiments --machine dzikra --nodes 2 --difficulty 1 --blocks 3 --runs 1 --pause 0 --node-module tests.fake_node --out-dir results/smoke
@@ -159,7 +160,7 @@ python -m analysis.make_tables --out results/tables.md
 # 4. Microbenchmark core (hash rate + waktu mining d1–d5)
 python -m analysis.microbench_core
 
-# 5. Data dummy untuk mengembangkan pipeline tanpa benchmark asli
+# 5. Data dummy hanya untuk mengembangkan pipeline (bukan untuk laporan)
 python -m analysis.make_dummy
 python -m analysis.analyze --raw-dir results/dummy
 ```
@@ -200,17 +201,28 @@ Definisi metrik:
 
 | Data | Sumber | Status |
 |---|---|---|
-| Tabel grid Bab 5 | `results/raw/*.csv` | **Menunggu benchmark asli**; sementara memakai dummy |
-| Hash rate & throttling | `results/microbench/*.csv` | **Asli**, laptop Dzikra |
-| Grafik | `results/figures/` | Dibuat dari data yang tersedia |
+| Grid umum (Kibar + Dzikra) | `results/raw/kibar_*.csv`, `dzikra_*.csv` | ✅ **Asli**, 24 + 24 run |
+| Grid tambahan 8 node & d5 | `results/raw/dzikra_*.csv` | ✅ **Asli**, 12 + 9 run |
+| Hash rate & throttling | `results/microbench/*.csv` | ✅ **Asli**, laptop Dzikra |
+| Ringkasan & tabel | `results/summary.csv`, `results/tables.md` | ✅ Dibuat dari CSV asli |
+| Grafik | `results/figures/` | ✅ Dibuat dari CSV asli |
 
-Hasil microbenchmark penting: hash rate turun dari sekitar **121.000** menjadi **52.000 hash/detik** setelah beban penuh berkelanjutan. Karena itu, timeout kecil berisiko mencatat run d5 sebagai gagal padahal hanya lambat.
+Seluruh **69 run** berstatus `ok` dan mencapai 10 blok. Tidak ada run timeout.
+Temuan utama: throughput end-to-end pada difficulty 1–3 sekitar 2,2–4,0
+blok/detik karena biaya tetap (sinkronisasi awal + grace period), skalabilitas
+node baru terasa pada difficulty 5, dan `fork_detected` kira-kira
+`(jumlah node − 1) × orphan` sehingga harus dibaca sebagai kejadian, bukan
+jumlah blok unik. Rincian ada di `docs/report/bab5.md`.
+
+Hasil microbenchmark: hash rate turun dari sekitar **121.000** menjadi
+**52.000 hash/detik** setelah beban penuh berkelanjutan. Karena itu, timeout
+kecil berisiko mencatat run d5 sebagai gagal padahal hanya lambat.
 
 ## Troubleshooting
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
-| `Modul node 'node.run' tidak ditemukan` | `node/` belum tersedia | Pakai `--node-module tests.fake_node` untuk uji runner |
+| `Modul node 'node.run' tidak ditemukan` | Perintah dijalankan di luar root repo atau venv belum aktif | Jalankan dari root repo dengan venv aktif |
 | `Address already in use` | Port 5000–5007 masih dipakai run sebelumnya | Tunggu jeda `--pause`, atau hentikan proses Python yang tersisa |
 | Banyak `status=timeout` di d5 | Timeout terlalu pendek / CPU throttled | Naikkan `--timeout` ke 240, beri jeda 5–10 detik |
 | Grafik kosong | Folder `results/raw` kosong | Jalankan benchmark atau `analysis.make_dummy` lebih dulu |
@@ -220,4 +232,4 @@ Hasil microbenchmark penting: hash rate turun dari sekitar **121.000** menjadi *
 
 - [`AGENT.md`](AGENT.md) — kontrak proyek, matriks eksperimen, pembagian tugas
 - [`docs/INTEGRASI_CORE.md`](docs/INTEGRASI_CORE.md) — cara memakai `core/` dari `node/`
-- [`docs/report/`](docs/report/) — draf laporan Bab 1–6
+- [`docs/report/`](docs/report/) — laporan Bab 1–6

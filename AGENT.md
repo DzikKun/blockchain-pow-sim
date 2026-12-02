@@ -8,6 +8,8 @@
 > 3. Jangan mengerjakan tugas atau mengedit folder milik anggota lain.
 >
 > **Pembaruan 26 November 2026 — pengalihan tugas:** karena `node/` belum selesai dan data benchmark dibutuhkan lebih dulu, **`bench/` dan `README.md` dialihkan dari Kibar ke Dzikra**. Kibar fokus menyelesaikan `node/` dan `tests/test_node.py`. Rincian baru ada di Bagian 4, 5, 9, dan 10.
+>
+> **Pembaruan 2 Desember 2026 — finalisasi:** Kibar tidak melanjutkan sisa pekerjaan, sehingga **Dzikra memfinalisasi seluruh dokumen laporan** (`bab3_2.md`, `bab4.md`, `bab6.md`) berdasarkan 69 run asli. Kode `node/` tetap karya Kibar dan tidak diubah.
 
 ---
 
@@ -205,13 +207,16 @@ Semua run: **3 ulangan**, charger tercolok, Windows power mode "Best performance
 - Runner `bench/` sudah tersedia di branch `feat/dzikra-core` dan diuji dengan node palsu; Dzikra **kabari Kibar** setelah CSV-nya terbaca `analysis/analyze.py`.
 
 ### Definition of Done
-- [ ] `pytest` hijau di kedua laptop
-- [ ] Demo: 4 node, difficulty 3, 10 blok, semua chain akhir identik
-- [ ] Minimal 1 skenario fork terdeteksi dan terselesaikan (longest chain)
-- [ ] CSV dari kedua laptop ada di `results/raw/`
-- [ ] Grafik di `results/figures/`
-- [ ] Laporan lengkap di `docs/report/`
-- [ ] README berisi cara install dan cara menjalankan
+
+**Status per 2 Desember 2026:**
+
+- [x] `pytest` hijau di kedua laptop — 76 passed lokal; CI GitHub hijau di Python 3.10 & 3.12
+- [x] Demo: 4 node, difficulty 3, 10 blok, semua chain akhir identik — diuji 3 ulangan lewat subprocess
+- [x] Minimal 1 skenario fork terdeteksi dan terselesaikan (longest chain + PC-001) — terlihat pada grid d1–d4
+- [x] CSV dari kedua laptop ada di `results/raw/` — 24 run Kibar + 45 run Dzikra, semua `ok`
+- [x] Grafik di `results/figures/` — 6 grafik dibuat dari CSV asli
+- [x] Laporan lengkap di `docs/report/` — Bab 1–6 selesai; Bab 6 difinalisasi Dzikra dari 69 run asli
+- [x] README berisi cara install dan cara menjalankan — sudah diperbarui untuk `node/` dan data asli
 
 ### Aturan untuk AI Agent
 - Kerjakan hanya bagianmu dan hanya di foldermu.
@@ -225,9 +230,9 @@ Semua run: **3 ulangan**, charger tercolok, Windows power mode "Best performance
 
 ## 9. INSTRUKSI DZIKRA — Core Blockchain, Benchmark, dan Analisis Data
 
-**Folder milikmu:** `core/`, `bench/`, `analysis/`, `tests/test_core.py`, `tests/test_bench.py`, `tests/test_analysis.py`, `tests/fake_node.py`, `results/figures/`, `README.md`, `requirements.txt`
-**Jangan sentuh:** `node/`, `tests/test_node.py`, `docs/report/bab3_2.md`, `bab4.md`, `bab6.md`
-**Catatan:** `bench/` dan `README.md` dialihkan dari Kibar ke kamu sejak 26 November 2026. `node/` tetap milik Kibar.
+**Folder milikmu:** `core/`, `bench/`, `analysis/`, `tests/test_core.py`, `tests/test_bench.py`, `tests/test_analysis.py`, `tests/fake_node.py`, `results/figures/`, `README.md`, `requirements.txt`, `docs/report/`
+**Jangan sentuh:** `node/`, `tests/test_node.py` (kode jaringan tetap karya Kibar dan tidak perlu diubah)
+**Catatan:** `bench/` dan `README.md` dialihkan dari Kibar ke kamu sejak 26 November 2026. Sejak 2 Desember 2026, kamu juga memfinalisasi `bab3_2.md`, `bab4.md`, dan `bab6.md` karena Kibar tidak melanjutkan.
 
 ### Fase 0 — Setup repo (duluan, selesaikan cepat)
 - [ ] Buat repo GitHub `blockchain-sim`, undang Kibar
@@ -337,6 +342,8 @@ Semua run: **3 ulangan**, charger tercolok, Windows power mode "Best performance
 ---
 
 ## 10. INSTRUKSI KIBAR — Jaringan Antar-Node
+
+> **Status:** selesai dan sudah di-merge (PR #8). Bagian ini disimpan sebagai arsip; tidak ada pekerjaan tersisa untuk Kibar.
 
 **Folder milikmu:** `node/`, `tests/test_node.py`
 **Jangan sentuh:** `core/`, `analysis/`, `bench/`, `README.md`, `tests/test_bench.py`, `tests/test_analysis.py`

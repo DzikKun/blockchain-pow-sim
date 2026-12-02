@@ -60,7 +60,7 @@ Agar eksperimen dapat diselesaikan dalam waktu dan sumber daya yang tersedia, pe
 - **Bab 1** memuat latar belakang, rumusan masalah, tujuan, manfaat, dan batasan.
 - **Bab 2** membahas landasan teori blockchain, Proof of Work, konsensus longest chain, fork, throughput, latensi, pemrosesan paralel, dan konsumsi energi.
 - **Bab 3.1** menjelaskan desain core blockchain: struktur blok, algoritma mining, validasi rantai, dan pengujian unit.
-- **Bab 3.2** (Kibar) menjelaskan desain jaringan antar-node, protokol pesan, dan arsitektur node.
-- **Bab 4** (Kibar) menjelaskan metodologi pengujian dan konfigurasi eksperimen.
+- **Bab 3.2** (Kibar, finalisasi Dzikra) menjelaskan desain jaringan antar-node, protokol pesan, dan arsitektur node.
+- **Bab 4** (Kibar, finalisasi Dzikra) menjelaskan metodologi pengujian dan konfigurasi eksperimen.
 - **Bab 5** menyajikan hasil, tabel, grafik, dan analisis, termasuk perbandingan dua laptop serta pembahasan energi.
-- **Bab 6** (Kibar) memuat kesimpulan dan saran.
+- **Bab 6** (Kibar, finalisasi Dzikra) memuat kesimpulan dan saran.
