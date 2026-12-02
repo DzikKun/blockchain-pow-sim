@@ -1,7 +1,7 @@
 """Bangkitkan CSV hasil benchmark palsu (dummy) sesuai kontrak AGENT.md 6.6.
 
-Tujuan: mengembangkan ``analyze.py`` dan grafik tanpa menunggu runner
-``bench/`` dari Kibar. Data ini **bukan** hasil pengukuran dan disimpan
+Tujuan: mengembangkan ``analyze.py`` dan grafik tanpa menjalankan benchmark
+multi-node yang sebenarnya. Data ini **bukan** hasil pengukuran dan disimpan
 terpisah di ``results/dummy/`` agar tidak tercampur dengan ``results/raw/``.
 
 Pemakaian:

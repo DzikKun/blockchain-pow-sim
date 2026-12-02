@@ -7,7 +7,7 @@
 
 - **Tanggal:** 28 November 2026
 - **Diusulkan oleh:** Dzikra
-- **Status:** Diimplementasikan di `core/chain.py` + `tests/test_core.py`; menunggu persetujuan Kibar
+- **Status:** Implementasi core dan node terintegrasi di `main`; aturan kontrak tetap perlu persetujuan formal kedua anggota
 - **Menyentuh:** `AGENT.md` 6.3, `core/chain.py`, `node/node.py`, `tests/test_core.py`, `tests/test_node.py`
 
 ### Masalah
@@ -44,7 +44,7 @@ memakai string hex 64 karakter, sehingga deterministik di semua node.
   - Test `tests/test_core.py`: rantai lebih panjang tetap menang; rantai sama
     panjang dengan hash lebih kecil diterima; rantai sama panjang dengan hash
     lebih besar ditolak.
-- **Kibar (belum):**
+- **Kibar (selesai):**
   - Grace period 1–2 detik setelah target tercapai, tetap melayani `GET_CHAIN`
     dan meminta chain secara periodik sebelum keluar.
   - Test 4 node, difficulty 3, 10 blok, 3 ulangan; seluruh `chain.to_list()`

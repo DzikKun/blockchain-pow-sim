@@ -60,7 +60,9 @@ blockchain-pow-sim/
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test tidak membutuhkan jaringan atau `node/` asli. Runner benchmark diuji memakai `tests/fake_node.py`.
+Test `core/` dan analisis tidak membutuhkan jaringan. Test node menggunakan
+localhost dan menjalankan proses node nyata untuk menguji konvergensi; test
+runner juga memakai `tests/fake_node.py` agar tidak menjalankan benchmark asli.
 
 ## Demo 4 Node (Difficulty 3, 10 Blok)
 
@@ -86,7 +88,10 @@ Yang perlu ditunjukkan saat demo:
 2. Setelah 10 blok, **semua node memiliki rantai akhir yang identik** (index dan hash blok terakhir sama).
 3. Jika ada fork, tunjukkan event `fork_detected` diikuti `chain_replaced` (aturan *longest chain*).
 
-> Catatan: perintah di atas memerlukan `node/run.py` dari Kibar. Selama `node/` belum tersedia, bagian benchmark di bawah tetap bisa dijalankan memakai node palsu.
+Setiap node menunggu satu detik setelah target blok tercapai sambil bertukar
+rantai. Jika ada rantai dengan panjang sama, aturan PC-001 memilih hash blok
+terakhir yang lebih kecil. Periksa `chain_replaced` dan bandingkan hash akhir
+di log untuk memastikan node mencapai rantai yang sama.
 
 ## Menjalankan Benchmark
 
@@ -122,7 +127,7 @@ Aturan untuk d5:
 - Pastikan charger tercolok dan power mode "Best performance".
 - Run yang melewati timeout tetap ditulis ke CSV dengan kolom `status=timeout`, sehingga tidak hilang.
 
-### Menguji runner tanpa `node/`
+### Menguji runner dengan node palsu
 
 ```powershell
 python -m bench.run_experiments --machine dzikra --nodes 2 --difficulty 1 --blocks 3 --runs 1 --pause 0 --node-module tests.fake_node --out-dir results/smoke
@@ -161,7 +166,7 @@ python -m analysis.microbench_core
 
 # 5. Data dummy untuk mengembangkan pipeline tanpa benchmark asli
 python -m analysis.make_dummy
-python -m analysis.analyze --raw-dir results/dummy
+python -m analysis.analyze --raw-dir results/dummy --summary results/dummy_analysis/summary.csv --figures-dir results/dummy_analysis/figures
 ```
 
 Grafik yang dihasilkan:
@@ -173,7 +178,7 @@ Grafik yang dihasilkan:
 5. Perbandingan Kibar vs Dzikra
 6. Penggunaan CPU vs difficulty
 
-> `analysis/analyze.py` membaca semua `*.csv` di folder `--raw-dir`. File yang kolomnya tidak lengkap dilewati dengan peringatan.
+> `analysis/analyze.py` membaca semua `*.csv` di folder `--raw-dir`. File dengan kolom tidak lengkap atau CSV rusak, serta baris dengan nilai tidak valid, dilewati dengan peringatan.
 
 ## Format CSV (Kontrak)
 
@@ -200,17 +205,25 @@ Definisi metrik:
 
 | Data | Sumber | Status |
 |---|---|---|
-| Tabel grid Bab 5 | `results/raw/*.csv` | **Menunggu benchmark asli**; sementara memakai dummy |
-| Hash rate & throttling | `results/microbench/*.csv` | **Asli**, laptop Dzikra |
-| Grafik | `results/figures/` | Dibuat dari data yang tersedia |
+| Grid umum Kibar | `results/raw/kibar_20261129_221604.csv` | **Asli**, 24 run berhasil |
+| Grid umum Dzikra | `results/raw/dzikra_*.csv` | Belum tersedia di repo |
+| Grid tambahan Dzikra | `results/raw/dzikra_*.csv` | Belum tersedia di repo |
+| Hash rate & throttling Dzikra | `results/microbench/*.csv` | **Asli**, laptop Dzikra |
+| Ringkasan dan grafik | `results/summary.csv`, `results/figures/` | Saat ini dihitung dari data Kibar yang tersedia |
 
-Hasil microbenchmark penting: hash rate turun dari sekitar **121.000** menjadi **52.000 hash/detik** setelah beban penuh berkelanjutan. Karena itu, timeout kecil berisiko mencatat run d5 sebagai gagal padahal hanya lambat.
+Karena CSV grid Dzikra belum tersedia, tabel perbandingan dua mesin dan
+grafik perbandingan belum dapat menyajikan hasil pengukuran lintas mesin.
+Jalankan kembali analisis setelah menambahkan CSV Dzikra ke `results/raw/`.
+Hasil microbenchmark Dzikra menunjukkan hash rate turun dari sekitar
+**121.000** menjadi **52.000 hash/detik** setelah beban penuh berkelanjutan.
+Karena itu, timeout kecil berisiko mencatat run d5 sebagai gagal padahal hanya
+lambat.
 
 ## Troubleshooting
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
-| `Modul node 'node.run' tidak ditemukan` | `node/` belum tersedia | Pakai `--node-module tests.fake_node` untuk uji runner |
+| `Modul node 'node.run' tidak ditemukan` | Checkout tidak memuat paket node atau modul yang dipilih salah | Pastikan berada di root repo; gunakan `--node-module tests.fake_node` hanya untuk uji runner |
 | `Address already in use` | Port 5000–5007 masih dipakai run sebelumnya | Tunggu jeda `--pause`, atau hentikan proses Python yang tersisa |
 | Banyak `status=timeout` di d5 | Timeout terlalu pendek / CPU throttled | Naikkan `--timeout` ke 240, beri jeda 5–10 detik |
 | Grafik kosong | Folder `results/raw` kosong | Jalankan benchmark atau `analysis.make_dummy` lebih dulu |

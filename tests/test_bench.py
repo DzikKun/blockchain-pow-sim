@@ -1,7 +1,8 @@
-"""Test runner benchmark tanpa membutuhkan ``node/`` asli.
+"""Test runner benchmark dengan node palsu agar terpisah dari jaringan nyata.
 
-Memakai ``tests/fake_node.py`` sebagai pengganti node, sehingga runner dapat
-diuji penuh (spawn proses, timeout, CSV) sebelum implementasi Kibar tersedia.
+Memakai ``tests.fake_node`` sebagai pengganti node, sehingga runner dapat
+diuji penuh (spawn proses, timeout, CSV) tanpa bergantung pada node atau
+kondisi jaringan yang sebenarnya.
 """
 
 from __future__ import annotations

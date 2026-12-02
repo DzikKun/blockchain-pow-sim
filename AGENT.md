@@ -7,7 +7,14 @@
 > 2. Tanyakan atau deteksi siapa penggunanya. Jika pengguna bilang "saya Dzikra" → kerjakan **hanya Bagian 9**. Jika "saya Kibar" → kerjakan **hanya Bagian 10**.
 > 3. Jangan mengerjakan tugas atau mengedit folder milik anggota lain.
 >
-> **Pembaruan 26 November 2026 — pengalihan tugas:** karena `node/` belum selesai dan data benchmark dibutuhkan lebih dulu, **`bench/` dan `README.md` dialihkan dari Kibar ke Dzikra**. Kibar fokus menyelesaikan `node/` dan `tests/test_node.py`. Rincian baru ada di Bagian 4, 5, 9, dan 10.
+> **Catatan historis 26 November 2026 — pengalihan tugas:** ketika `node/` belum selesai dan data benchmark dibutuhkan lebih dulu, **`bench/` dan `README.md` dialihkan dari Kibar ke Dzikra**. Kibar fokus menyelesaikan `node/` dan `tests/test_node.py`. Rincian baru ada di Bagian 4, 5, 9, dan 10.
+>
+> **Status integrasi 2 Desember 2026:** `core/`, `node/`, `bench/`, dan
+> `analysis/` sudah tersedia di `main`. Tes lokal: 81 lulus pada Python 3.14.8.
+> Grid umum Kibar ada di `results/raw/kibar_20261129_221604.csv` (24 run
+> berhasil); CSV grid Dzikra belum tersedia di repo, sehingga perbandingan dua
+> mesin pada Bab 5 masih tertunda. Checklist Bagian 9–10 di bawah adalah
+> rencana kerja historis dan belum seluruhnya diperbarui setelah integrasi.
 
 ---
 

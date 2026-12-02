@@ -2,7 +2,7 @@
 
 > **Untuk:** Kibar
 > **Dari:** Dzikra
-> **Status:** `core/` sudah lengkap dan teruji (29 test). Dokumen ini menjelaskan cara memakainya dari `node/` tanpa perlu membaca seluruh implementasi.
+> **Status:** `core/` sudah lengkap dan teruji (30 test). Dokumen ini menjelaskan cara memakainya dari `node/` tanpa perlu membaca seluruh implementasi.
 
 ## 1. Ringkasan API
 

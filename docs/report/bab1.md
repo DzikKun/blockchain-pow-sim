@@ -1,7 +1,7 @@
 # BAB 1 — PENDAHULUAN
 
 > **Proyek:** Simulasi Blockchain Terdistribusi (Tema 4)
-> **Mata kuliah:** Komputasi Pararel dan Terdistribusi
+> **Mata kuliah:** Komputasi Paralel dan Terdistribusi
 > **Judul:** Analisis Pengaruh Jumlah Node dan Tingkat Kesulitan Mining terhadap Throughput Blockchain Terdistribusi
 >
 > **Penulis bagian ini:** Dzikra
