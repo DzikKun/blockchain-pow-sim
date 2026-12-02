@@ -7,7 +7,7 @@
 
 - **Tanggal:** 28 November 2026
 - **Diusulkan oleh:** Dzikra
-- **Status:** Implementasi core dan node terintegrasi di `main`; aturan kontrak tetap perlu persetujuan formal kedua anggota
+- **Status:** Disetujui dan diimplementasikan; merge PR #7 (`core/` + test) dan PR #8 (`node/` + grace period)
 - **Menyentuh:** `AGENT.md` 6.3, `core/chain.py`, `node/node.py`, `tests/test_core.py`, `tests/test_node.py`
 
 ### Masalah
@@ -44,7 +44,7 @@ memakai string hex 64 karakter, sehingga deterministik di semua node.
   - Test `tests/test_core.py`: rantai lebih panjang tetap menang; rantai sama
     panjang dengan hash lebih kecil diterima; rantai sama panjang dengan hash
     lebih besar ditolak.
-- **Kibar (selesai):**
+- **Kibar (selesai, PR #8):**
   - Grace period 1–2 detik setelah target tercapai, tetap melayani `GET_CHAIN`
     dan meminta chain secara periodik sebelum keluar.
   - Test 4 node, difficulty 3, 10 blok, 3 ulangan; seluruh `chain.to_list()`
@@ -87,6 +87,12 @@ repo) dengan `core/` yang sudah memakai PC-001:
 
 Kesimpulan: tie-break saja tidak cukup. Grace period wajib masuk bersama
 PC-001, jika tidak node keluar sebelum sempat bertukar rantai.
+
+### Validasi akhir setelah merge (2 Desember 2026)
+
+- `pytest -q` pada salinan bersih `origin/main` (`ac08153`): **76 passed**.
+- Demo 4 node, difficulty 3, 10 blok, 3 ulangan: **3/3 rantai identik**.
+- Seluruh 69 run benchmark berstatus `ok` dan tidak ada yang timeout.
 
 ### Catatan `fork_detected` (bukan bug)
 

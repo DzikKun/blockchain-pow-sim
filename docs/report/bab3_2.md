@@ -1,6 +1,6 @@
 # BAB 3.2 — DESAIN JARINGAN DAN ARSITEKTUR NODE
 
-> **Penulis bagian ini:** Kibar
+> **Penulis bagian ini:** Kibar (kerangka awal), finalisasi: Dzikra
 >
 > **Berkas terkait:** `node/network.py`, `node/node.py`, `node/run.py`, `tests/test_node.py`
 
@@ -102,4 +102,6 @@ dari selisih blok yang ditambang dan tinggi rantai yang terkonfirmasi.
 tidak tersedia, sinkronisasi rantai, dan penolakan blok dengan hash rusak.
 Pengujian konvergensi menjalankan empat proses node sungguhan pada difficulty
 3 dengan target 10 blok. Skenario ini diulang tiga kali dan membandingkan
-serialisasi rantai akhir (`chain.to_list()`) dari keempat proses.
+serialisasi rantai akhir (`chain.to_list()`) dari keempat proses. Pada validasi
+akhir 2 Desember 2026, ketiga ulangan menghasilkan rantai yang identik dan
+seluruh 76 test lulus.
